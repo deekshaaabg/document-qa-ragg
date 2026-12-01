@@ -1,0 +1,53 @@
+# Document Q&A Chatbot (RAG)
+
+Upload a PDF and ask questions about it. The app finds the most relevant parts of the document and answers only from them, so it doesn't make things up.
+
+**Live demo:** https://deeksha-doc-ragg.streamlit.app/
+
+![App screenshot](screenshot.png)
+
+## How it works
+
+1. **Read:** extract text from the PDF with pypdf.
+2. **Chunk:** split the text into overlapping pieces of about 1,500 characters.
+3. **Embed:** turn each chunk into a vector using the Gemini embedding model (`gemini-embedding-001`).
+4. **Retrieve:** embed the question, then pick the top 3 chunks by cosine similarity (NumPy).
+5. **Generate:** send those chunks and the question to a Gemini model, which answers using only that context. If the answer isn't in the document, it says so.
+6. **Chat UI:** Streamlit handles PDF upload and the chat box.
+
+## Tech stack
+
+Python, Streamlit, Gemini API, pypdf, NumPy
+
+## Things I handled along the way
+
+- Free-tier rate limits on embeddings: small batches with automatic wait and retry.
+- Embeddings are saved to disk, so a document is only embedded once.
+- Busy or unavailable models: the app automatically falls back to the next Gemini model.
+
+## Run it locally
+
+```bash
+git clone https://github.com/deekshaaabg/document-qa-ragg.git
+cd document-qa-ragg
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Create a `.env` file with your Gemini API key:
+
+```
+GEMINI_API_KEY=your_key_here
+```
+
+Then run:
+
+```bash
+streamlit run app.py
+```
+
+## Limitations
+
+- Works best on text-based PDFs (scanned images aren't supported).
+- Embedding a new, long PDF is slow on the free Gemini tier.
